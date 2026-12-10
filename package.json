@@ -1,0 +1,126 @@
+{
+  "name": "@akvasanthakumar/qr-code-scanner",
+  "version": "1.0.0",
+  "description": "QR code scanner for React, Next.js and React Native. Scan with the camera or from an uploaded image and get the text plus a typed object (Wi-Fi, vCard, UPI, URL, calendar, email, SMS, WhatsApp, location and more). Runs on the device, full TypeScript types.",
+  "keywords": [
+    "qr",
+    "qrcode",
+    "qr-code",
+    "qr-scanner",
+    "qr-code-scanner",
+    "qr-reader",
+    "qr-code-reader",
+    "qr-decoder",
+    "scan-qr",
+    "scanner",
+    "camera",
+    "camera-scanner",
+    "image-upload",
+    "jsqr",
+    "react",
+    "react-component",
+    "nextjs",
+    "react-native",
+    "expo",
+    "expo-camera",
+    "wifi-qr",
+    "vcard",
+    "upi",
+    "whatsapp",
+    "typescript",
+    "cross-platform",
+    "qr-gen-studio"
+  ],
+  "author": "Vasanthakumar A <2002vasanthakumar@gmail.com>",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "react-native": "./dist/native.js",
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native.d.ts",
+        "default": "./dist/native.js"
+      },
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./native": {
+      "import": {
+        "types": "./dist/native.d.ts",
+        "default": "./dist/native.js"
+      },
+      "require": {
+        "types": "./dist/native.d.cts",
+        "default": "./dist/native.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "docs/images",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/tsconfig.json",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "node scripts/verify-package.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run verify"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0"
+  },
+  "peerDependencies": {
+    "expo-camera": ">=15",
+    "expo-image-picker": ">=15",
+    "react": ">=18",
+    "react-native": ">=0.72"
+  },
+  "peerDependenciesMeta": {
+    "expo-camera": {
+      "optional": true
+    },
+    "expo-image-picker": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^26.1.0",
+    "qr-gen-studio": "file:../qr-generator",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-native": "0.88.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
