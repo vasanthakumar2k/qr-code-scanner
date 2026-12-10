@@ -42,7 +42,7 @@ const DEFAULT_LABELS: Required<QRScannerLabels> = {
 /**
  * React Native / Expo scanner: camera (`expo-camera`) plus picking an image from the gallery (`expo-image-picker`).
  * Both are optional peer dependencies: `npx expo install expo-camera expo-image-picker`. Android and iOS need the camera
- * and photo permission texts that those packages document. Import it from `@akvasanthakumar/qr-code-scanner/native`.
+ * and photo permission texts that those packages document. Import it from `qr-scanner-studio/native`.
  */
 export function QRScanner(props: QRScannerProps) {
   const { onScan, onError, mode = 'both', facing = 'back', autoStart = true, continuous = false, style, labels } = props;

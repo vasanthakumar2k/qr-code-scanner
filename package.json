@@ -1,5 +1,5 @@
 {
-  "name": "@akvasanthakumar/qr-code-scanner",
+  "name": "qr-scanner-studio",
   "version": "1.0.0",
   "description": "QR code scanner for React, Next.js and React Native. Scan with the camera or from an uploaded image and get the text plus a typed object (Wi-Fi, vCard, UPI, URL, calendar, email, SMS, WhatsApp, location and more). Runs on the device, full TypeScript types.",
   "keywords": [
@@ -7,7 +7,7 @@
     "qrcode",
     "qr-code",
     "qr-scanner",
-    "qr-code-scanner",
+    "qr-scanner-studio",
     "qr-reader",
     "qr-code-reader",
     "qr-decoder",

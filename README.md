@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/npm/@akvasanthakumar/qr-code-scanner@1/docs/images/hero.png" alt="@akvasanthakumar/qr-code-scanner: scan QR codes from the camera or an uploaded image" width="100%" />
+  <img src="https://cdn.jsdelivr.net/npm/qr-scanner-studio@1/docs/images/hero.png" alt="qr-scanner-studio: scan QR codes from the camera or an uploaded image" width="100%" />
 </p>
 
-# qr-code-scanner
+# qr-scanner-studio
 
-[![npm](https://img.shields.io/npm/v/@akvasanthakumar/qr-code-scanner.svg)](https://www.npmjs.com/package/@akvasanthakumar/qr-code-scanner)
-[![downloads](https://img.shields.io/npm/dm/@akvasanthakumar/qr-code-scanner.svg)](https://www.npmjs.com/package/@akvasanthakumar/qr-code-scanner)
-[![license](https://img.shields.io/npm/l/@akvasanthakumar/qr-code-scanner.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/qr-scanner-studio.svg)](https://www.npmjs.com/package/qr-scanner-studio)
+[![downloads](https://img.shields.io/npm/dm/qr-scanner-studio.svg)](https://www.npmjs.com/package/qr-scanner-studio)
+[![license](https://img.shields.io/npm/l/qr-scanner-studio.svg)](LICENSE)
 ![platforms](https://img.shields.io/badge/platforms-Web%20%7C%20Next.js%20%7C%20iOS%20%7C%20Android-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-1-brightgreen)
 ![typescript](https://img.shields.io/badge/TypeScript-ready-3178C6)
@@ -14,13 +14,13 @@
 **Scan QR codes in React, Next.js and React Native.** Use the camera or let the user upload a QR image, and get back the text inside plus a typed object (Wi-Fi, vCard, UPI, URL, calendar and more).
 
 ```tsx
-import { QRScanner } from '@akvasanthakumar/qr-code-scanner';
+import { QRScanner } from 'qr-scanner-studio';
 
 <QRScanner onScan={(r) => console.log(r.text, r.parsed)} />
 ```
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/npm/@akvasanthakumar/qr-code-scanner@1/docs/images/demo.gif" alt="Demo: start the camera, point it at a Wi-Fi QR code, and onScan returns the text and a parsed object" width="560" />
+  <img src="https://cdn.jsdelivr.net/npm/qr-scanner-studio@1/docs/images/demo.gif" alt="Demo: start the camera, point it at a Wi-Fi QR code, and onScan returns the text and a parsed object" width="560" />
 </p>
 
 Scanning runs on the device. Nothing is uploaded. This package only **reads** QR codes. To create them, use the companion package [`qr-gen-studio`](https://www.npmjs.com/package/qr-gen-studio).
@@ -29,18 +29,18 @@ Scanning runs on the device. Nothing is uploaded. This package only **reads** QR
 
 [Install](#install) · [Version support](#version-support) · [Web (React, Next.js)](#web-react-nextjs) · [React Native / Expo](#react-native--expo) · [What you get back](#what-you-get-back) · [Errors](#errors) · [Troubleshooting](#troubleshooting) · [API reference](#api-reference) · [License](#license)
 
-![Same API on React, Next.js and React Native](https://cdn.jsdelivr.net/npm/@akvasanthakumar/qr-code-scanner@1/docs/images/platforms.png)
+![Same API on React, Next.js and React Native](https://cdn.jsdelivr.net/npm/qr-scanner-studio@1/docs/images/platforms.png)
 
 ## Install
 
 ```bash
-npm install @akvasanthakumar/qr-code-scanner
+npm install qr-scanner-studio
 ```
 
 React Native / Expo, for the camera and gallery:
 
 ```bash
-npx expo install @akvasanthakumar/qr-code-scanner expo-camera expo-image-picker
+npx expo install qr-scanner-studio expo-camera expo-image-picker
 ```
 
 ## Version support
@@ -58,11 +58,11 @@ npx expo install @akvasanthakumar/qr-code-scanner expo-camera expo-image-picker
 
 ## Web (React, Next.js)
 
-![QRScanner with the camera and the upload button, and the result it returns](https://cdn.jsdelivr.net/npm/@akvasanthakumar/qr-code-scanner@1/docs/images/scanner.png)
+![QRScanner with the camera and the upload button, and the result it returns](https://cdn.jsdelivr.net/npm/qr-scanner-studio@1/docs/images/scanner.png)
 
 ```tsx
 'use client'; // Next.js: the scanner needs the browser
-import { QRScanner } from '@akvasanthakumar/qr-code-scanner';
+import { QRScanner } from 'qr-scanner-studio';
 
 export default function Scan() {
   return (
@@ -83,12 +83,12 @@ Props: `onScan`, `onError`, `mode` (`'both'` default, `'camera'` or `'upload'`),
 - After a code is read the camera stops, unless `continuous` is set. The camera is also released when the component unmounts.
 - Use `mode="upload"` if you only want the image picker, and `mode="camera"` for the camera only.
 
-![Uploading a QR image and the result](https://cdn.jsdelivr.net/npm/@akvasanthakumar/qr-code-scanner@1/docs/images/upload.png)
+![Uploading a QR image and the result](https://cdn.jsdelivr.net/npm/qr-scanner-studio@1/docs/images/upload.png)
 
 **No UI? Use the functions:**
 
 ```ts
-import { scanQRFromFile, scanQRFromUrl } from '@akvasanthakumar/qr-code-scanner';
+import { scanQRFromFile, scanQRFromUrl } from 'qr-scanner-studio';
 
 const result = await scanQRFromFile(inputElement.files![0]); // File or Blob
 const fromUrl = await scanQRFromUrl('https://example.com/qr.png'); // needs CORS headers
@@ -103,7 +103,7 @@ npx expo install expo-camera expo-image-picker
 ```
 
 ```tsx
-import { QRScanner } from '@akvasanthakumar/qr-code-scanner/native';
+import { QRScanner } from 'qr-scanner-studio/native';
 
 export default function Scan() {
   return <QRScanner onScan={(r) => console.log(r.text, r.parsed)} onError={(e) => console.log(e.code)} />;
@@ -114,7 +114,7 @@ It uses `expo-camera` for the camera and `expo-image-picker` plus `expo-camera`'
 
 ## What you get back
 
-![Six scanned QR codes and the typed objects they return](https://cdn.jsdelivr.net/npm/@akvasanthakumar/qr-code-scanner@1/docs/images/parsed.png)
+![Six scanned QR codes and the typed objects they return](https://cdn.jsdelivr.net/npm/qr-scanner-studio@1/docs/images/parsed.png)
 
 ```ts
 interface QRScanResult {
@@ -178,7 +178,7 @@ Every failure is a `QRScanError`. Check `error.code` (stable) rather than the me
 
 | Export | Description |
 | --- | --- |
-| `QRScanner` | camera and image-upload component. Web from `@akvasanthakumar/qr-code-scanner`, React Native from `@akvasanthakumar/qr-code-scanner/native`. |
+| `QRScanner` | camera and image-upload component. Web from `qr-scanner-studio`, React Native from `qr-scanner-studio/native`. |
 | `scanQRFromFile(file)` | read a QR code from a `File` / `Blob` (web). Resolves to `QRScanResult`. |
 | `scanQRFromUrl(url)` | read a QR code from an image URL or data URL (web). |
 | `scanQRFromSource(source, w, h)` | read from a canvas, image, bitmap or video frame. `QRScanResult` or `null`. |
@@ -186,10 +186,8 @@ Every failure is a `QRScanError`. Check `error.code` (stable) rather than the me
 | `parseQRData(text)` | text from a QR code to `{ type, data, raw }`. Never throws. |
 | `QRScanError` | the error class |
 
-Entry points: `@akvasanthakumar/qr-code-scanner` (web component and functions, needs a browser for the camera and uploads) and `@akvasanthakumar/qr-code-scanner/native` (React Native component).
+Entry points: `qr-scanner-studio` (web component and functions, needs a browser for the camera and uploads) and `qr-scanner-studio/native` (React Native component).
 
 ## License
 
 MIT. Built on [`jsQR`](https://github.com/cozmo/jsQR) (Apache-2.0). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
-#   q r - c o d e - s c a n n e r  
- 
