@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { launchImageLibraryAsync } from 'expo-image-picker';
 import { QRScanError } from '../../errors';
 import { makeScanResult, type QRScanResult } from '../../decode';
+import { getCameraView, nativeScanner, requestCameraPermission } from './bridge';
 
 export interface QRScannerLabels {
   startCamera?: string;
@@ -40,9 +39,9 @@ const DEFAULT_LABELS: Required<QRScannerLabels> = {
 };
 
 /**
- * React Native / Expo scanner: camera (`expo-camera`) plus picking an image from the gallery (`expo-image-picker`).
- * Both are optional peer dependencies: `npx expo install expo-camera expo-image-picker`. Android and iOS need the camera
- * and photo permission texts that those packages document. Import it from `qr-scanner-studio/native`.
+ * React Native scanner: camera plus picking an image from the gallery. It uses the native module that ships inside this package
+ * (Android CameraX + ZXing, iOS AVFoundation), so there is nothing else to install. Import it from `qr-scanner-studio/native`.
+ * iOS needs `NSCameraUsageDescription` in Info.plist; Android adds the camera permission by itself.
  */
 export function QRScanner(props: QRScannerProps) {
   const { onScan, onError, mode = 'both', facing = 'back', autoStart = true, continuous = false, style, labels } = props;
@@ -50,16 +49,9 @@ export function QRScanner(props: QRScannerProps) {
   const useCamera = mode !== 'upload';
   const useUpload = mode !== 'camera';
 
-  const [permission, requestPermission] = useCameraPermissions();
-  const [active, setActive] = useState(useCamera && autoStart);
+  const [active, setActive] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const last = useRef({ text: '', at: 0 });
-
-  // autoStart: ask for permission on mount so the camera can open right away.
-  useEffect(() => {
-    if (useCamera && autoStart && permission && !permission.granted && permission.canAskAgain) void requestPermission();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [permission?.granted]);
 
   const fail = useCallback(
     (error: QRScanError) => {
@@ -69,14 +61,24 @@ export function QRScanner(props: QRScannerProps) {
     [onError],
   );
 
-  const open = async () => {
+  const open = useCallback(async () => {
     setMessage(null);
-    const granted = permission?.granted ? true : (await requestPermission()).granted;
-    if (!granted) return fail(new QRScanError('CAMERA_DENIED', t.permission));
-    setActive(true);
-  };
+    try {
+      nativeScanner();
+      if (!(await requestCameraPermission())) return fail(new QRScanError('CAMERA_DENIED', t.permission));
+      setActive(true);
+    } catch (e) {
+      fail(e instanceof QRScanError ? e : new QRScanError('CAMERA_UNAVAILABLE', 'The camera could not be opened.'));
+    }
+  }, [fail, t.permission]);
 
-  const onCode = ({ data }: { data: string }) => {
+  useEffect(() => {
+    if (useCamera && autoStart) void open();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onCode = ({ nativeEvent }: { nativeEvent: { data: string } }) => {
+    const data = nativeEvent.data;
     const now = Date.now();
     if (data === last.current.text && now - last.current.at < 1500) return; // the camera reports the same code many times a second
     last.current = { text: data, at: now };
@@ -87,25 +89,26 @@ export function QRScanner(props: QRScannerProps) {
   const pick = async () => {
     setMessage(null);
     try {
-      const picked = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-      const uri = picked.canceled ? undefined : picked.assets?.[0]?.uri;
+      const native = nativeScanner();
+      const uri = await native.pickImage();
       if (!uri) return;
-      const found = await CameraView.scanFromURLAsync(uri, ['qr']);
-      const first = found[0];
-      if (!first) return fail(new QRScanError('SCAN_NOT_FOUND', 'No QR code was found in the image.'));
-      onScan(makeScanResult(first.data));
+      const text = await native.decodeImage(uri);
+      if (!text) return fail(new QRScanError('SCAN_NOT_FOUND', 'No QR code was found in the image.'));
+      onScan(makeScanResult(text));
     } catch (e) {
       fail(e instanceof QRScanError ? e : new QRScanError('SCAN_INVALID_IMAGE', 'The image could not be read.'));
     }
   };
+
+  const CameraView = active ? getCameraView() : null;
 
   const button: ViewStyle = { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 8, borderWidth: 1, borderColor: '#c7c7d1', backgroundColor: '#fff' };
   return (
     <View style={[{ gap: 10 }, style]}>
       {useCamera && (
         <View style={{ aspectRatio: 1, backgroundColor: '#111', borderRadius: 12, overflow: 'hidden', justifyContent: 'center' }}>
-          {active && permission?.granted ? (
-            <CameraView style={{ flex: 1 }} facing={facing} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={onCode} />
+          {CameraView ? (
+            <CameraView style={{ flex: 1 }} active facing={facing} onCode={onCode} />
           ) : (
             <Text style={{ color: '#fff', textAlign: 'center', padding: 16 }}>{t.idle}</Text>
           )}

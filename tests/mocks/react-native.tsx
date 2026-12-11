@@ -33,3 +33,34 @@ export function Pressable({ children, onPress, style, ...rest }: { children?: Re
     </button>
   );
 }
+
+// Stand-in for the native module and camera view that ship in this package. NOT a device test.
+export const native = {
+  available: true,
+  granted: true,
+  picked: 'file:///qr.png' as string | null,
+  decoded: null as string | null,
+  onCode: undefined as undefined | ((e: { nativeEvent: { data: string } }) => void),
+};
+
+export const Platform = { OS: 'ios' as 'ios' | 'android' };
+export const PermissionsAndroid = { PERMISSIONS: { CAMERA: 'camera' }, RESULTS: { GRANTED: 'granted' }, request: async () => 'granted' };
+
+export const NativeModules = {
+  get QRScannerStudio() {
+    return native.available
+      ? {
+          requestCameraPermission: async () => native.granted,
+          pickImage: async () => native.picked,
+          decodeImage: async (_uri: string) => native.decoded,
+        }
+      : undefined;
+  },
+};
+
+export function requireNativeComponent(_name: string) {
+  return function QRScannerStudioView({ onCode }: { onCode?: (e: { nativeEvent: { data: string } }) => void }) {
+    native.onCode = onCode;
+    return <div data-rn="CameraView" />;
+  };
+}

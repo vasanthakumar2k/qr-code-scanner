@@ -1,7 +1,7 @@
 {
   "name": "qr-scanner-studio",
   "version": "1.0.0",
-  "description": "QR code scanner for React, Next.js and React Native. Scan with the camera or from an uploaded image and get the text plus a typed object (Wi-Fi, vCard, UPI, URL, calendar, email, SMS, WhatsApp, location and more). Runs on the device, full TypeScript types.",
+  "description": "QR code scanner for React, Next.js and React Native. Scan with the camera or from an uploaded image and get the text plus a typed object (Wi-Fi, vCard, UPI, URL, calendar, email, SMS, WhatsApp, location and more). Runs on the device, no camera or picker libraries to install, full TypeScript types.",
   "keywords": [
     "qr",
     "qrcode",
@@ -22,14 +22,16 @@
     "nextjs",
     "react-native",
     "expo",
-    "expo-camera",
     "wifi-qr",
     "vcard",
     "upi",
     "whatsapp",
     "typescript",
     "cross-platform",
-    "qr-gen-studio"
+    "qr-gen-studio",
+    "native-module",
+    "camerax",
+    "avfoundation"
   ],
   "author": "Vasanthakumar A <2002vasanthakumar@gmail.com>",
   "license": "MIT",
@@ -68,6 +70,9 @@
   },
   "files": [
     "dist",
+    "android",
+    "ios",
+    "qr-scanner-studio.podspec",
     "docs/images",
     "README.md",
     "CHANGELOG.md",
@@ -88,18 +93,10 @@
     "jsqr": "^1.4.0"
   },
   "peerDependencies": {
-    "expo-camera": ">=15",
-    "expo-image-picker": ">=15",
     "react": ">=18",
     "react-native": ">=0.72"
   },
   "peerDependenciesMeta": {
-    "expo-camera": {
-      "optional": true
-    },
-    "expo-image-picker": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },

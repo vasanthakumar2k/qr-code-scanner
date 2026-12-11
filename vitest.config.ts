@@ -5,7 +5,7 @@ const mock = (f: string) => fileURLToPath(new URL(`./tests/mocks/${f}`, import.m
 
 export default defineConfig({
   resolve: {
-    alias: { 'react-native': mock('react-native.tsx'), 'expo-camera': mock('expo-camera.tsx'), 'expo-image-picker': mock('expo-image-picker.ts') },
+    alias: { 'react-native': mock('react-native.tsx') },
   },
   test: { include: ['tests/**/*.test.{ts,tsx}'], environment: 'node', testTimeout: 30000 },
 });

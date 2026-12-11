@@ -37,10 +37,10 @@ Scanning runs on the device. Nothing is uploaded. This package only **reads** QR
 npm install qr-scanner-studio
 ```
 
-React Native / Expo, for the camera and gallery:
+React Native (bare or Expo with a development build), for the camera and gallery. Nothing else to install:
 
 ```bash
-npx expo install qr-scanner-studio expo-camera expo-image-picker
+npm install qr-scanner-studio
 ```
 
 ## Version support
@@ -50,7 +50,8 @@ npx expo install qr-scanner-studio expo-camera expo-image-picker
 | Node.js (build tools, tests) | 18 | 24 |
 | React | 18.0.0 | 19.x |
 | React Native | 0.72.0 | 0.88.1 |
-| `expo-camera`, `expo-image-picker` (React Native only) | 15 | latest |
+| Android (React Native) | API 21 (Android 5) | API 34 |
+| iOS (React Native) | 13.4 (picking a gallery image needs 14) | latest |
 | TypeScript (optional) | 5.0 | 5.9 |
 | Browsers | any with ES2020. The camera needs `getUserMedia` and HTTPS or localhost. | latest |
 
@@ -99,8 +100,12 @@ Both reject with a `QRScanError`: `SCAN_NOT_FOUND` (no code in the image), `SCAN
 ## React Native / Expo
 
 ```bash
-npx expo install expo-camera expo-image-picker
+npm install qr-scanner-studio
+# bare React Native, iOS only:
+cd ios && pod install
 ```
+
+No `expo-camera`, `expo-image-picker` or other camera library is needed. The package ships its own native module and links itself automatically.
 
 ```tsx
 import { QRScanner } from 'qr-scanner-studio/native';
@@ -110,7 +115,14 @@ export default function Scan() {
 }
 ```
 
-It uses `expo-camera` for the camera and `expo-image-picker` plus `expo-camera`'s image scanning for gallery images. Both are optional peer dependencies, installed only if you use this entry. Add the camera and photo-library permission texts to your app config as those packages describe. Props: `onScan`, `onError`, `mode`, `facing` (`'back'` default), `autoStart`, `continuous`, `labels`, `style`. Bare React Native (without Expo) works through `expo-camera` with the Expo modules installed.
+The camera uses CameraX on Android and AVFoundation on iOS. QR codes are decoded natively (ZXing on Android, Core Image on iOS), and gallery images are chosen with the system picker, so no storage or photo-library permission is needed. Android adds the camera permission by itself. On iOS add a camera text to `Info.plist` (or `app.json` for Expo):
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>The camera is used to scan QR codes.</string>
+```
+
+Expo apps need a development build (`npx expo prebuild` then `npx expo run:android` or `run:ios`) because the module is native code; **Expo Go cannot load it** and `onError` receives `SCANNER_UNAVAILABLE`. Props: `onScan`, `onError`, `mode`, `facing` (`'back'` default), `autoStart`, `continuous`, `labels`, `style`.
 
 ## What you get back
 
@@ -169,10 +181,10 @@ Every failure is a `QRScanError`. Check `error.code` (stable) rather than the me
 - **Camera does not open**: browsers allow the camera only on HTTPS or `localhost`, and the user must accept the permission prompt. A blocked permission has to be re-enabled in the browser settings (`CAMERA_DENIED`).
 - **`SCAN_NOT_FOUND` for an image that has a code**: use a sharper or larger picture, crop closer to the code, and avoid glare. Very small or blurry codes cannot be read.
 - **Next.js: `document is not defined`**: use the scanner only in a client component (`'use client'`).
-- **React Native: module not found**: run `npx expo install expo-camera expo-image-picker`.
-- **React Native: no camera or gallery prompt**: add the camera and photo-library permission texts to your app config as the Expo packages describe.
+- **React Native: `SCANNER_UNAVAILABLE`**: the native module is not in the app build. Rebuild the app after installing (`pod install` on iOS, a clean Gradle build on Android, or `npx expo prebuild`). It does not run in Expo Go.
+- **React Native iOS: crash when the camera opens**: add `NSCameraUsageDescription` to `Info.plist`.
 
-> **What is not tested:** the automated tests use stand-ins for the camera, canvas, `react-native`, `expo-camera` and `expo-image-picker`, and decode real generated QR codes with the same decoder the package uses. There are no automated tests on a real browser camera, Android or iOS device. If you find a device-specific problem, please report it.
+> **What is not tested:** the automated tests use stand-ins for the camera, canvas, `react-native` and this package's native module, and decode real generated QR codes with the same decoder the package uses. There are no automated tests on a real browser camera, Android or iOS device, and the Android (Kotlin) and iOS (Objective-C) native code has not been compiled or run on a device yet. If you find a device-specific problem, please report it.
 
 ## API reference
 

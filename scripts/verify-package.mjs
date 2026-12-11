@@ -1,7 +1,7 @@
 // Checks the built package the way a consumer sees it: both entries exist (ESM and CJS), the web entry loads in plain
 // Node and parses text, the native entry does not leak into the web build, and the published file list is clean.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import fs, { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -35,11 +35,13 @@ for (const [kind, mod] of [['esm', esm], ['cjs', cjs]]) {
   check(p?.type === 'wifi' && p.data.ssid === 'Home', `${kind} parseQRData works`);
 }
 
-// 3. the native entry needs expo modules, so it is checked as text: it must use them, the web entry must not
+// 3. the native entry needs react-native, so it is checked as text: it must use the bundled native module, the web entry must not
 const read = (f) => readFileSync(path.join(root, 'dist', f), 'utf8');
-check(/expo-camera/.test(read('native.js')) && /expo-camera/.test(read('native.cjs')), 'native entry uses expo-camera');
+check(/QRScannerStudioView/.test(read('native.js')) && /QRScannerStudio/.test(read('native.cjs')), 'native entry uses the bundled native module');
+const nativeText = fs.readdirSync(path.join(root, 'dist')).filter((n) => /\.(js|cjs)$/.test(n)).map(read).join('');
+check(!/expo-camera|expo-image-picker/.test(nativeText), 'no expo-camera / expo-image-picker anywhere in dist');
+for (const f of ['android/build.gradle', 'android/src/main/AndroidManifest.xml', 'android/src/main/java/com/qrscannerstudio/QRScannerStudioPackage.kt', 'ios/QRScannerStudio.m', 'ios/QRScannerStudioViewManager.m', 'qr-scanner-studio.podspec']) check(existsSync(path.join(root, f)), `native source exists ${f}`);
 const webText = read('index.js') + read('index.cjs');
-check(!/expo-camera|expo-image-picker/.test(webText), 'web entry does not import expo modules');
 check(!/from ["']react-native["']|require\(["']react-native["']\)/.test(webText), 'web entry does not import react-native');
 check(!/react-dom/.test(readdirSync(path.join(root, 'dist')).filter((f) => /\.(js|cjs)$/.test(f)).map(read).join('')), 'no react-dom dependency');
 check(!/qr-gen-studio/.test(webText + read('native.js')), 'does not depend on the generator package');
@@ -47,7 +49,7 @@ check(!/qr-gen-studio/.test(webText + read('native.js')), 'does not depend on th
 // 4. what npm would publish
 const pack = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: root, shell: true }).toString());
 const published = pack[0].files.map((f) => f.path);
-check(published.every((f) => /^(dist\/|docs\/images\/|README\.md$|CHANGELOG\.md$|LICENSE$|package\.json$)/.test(f)), `published files are clean (${published.length} files, ${(pack[0].size / 1024).toFixed(0)} kB)`);
+check(published.every((f) => /^(dist\/|android\/|ios\/|qr-scanner-studio\.podspec$|docs\/images\/|README\.md$|CHANGELOG\.md$|LICENSE$|package\.json$)/.test(f)), `published files are clean (${published.length} files, ${(pack[0].size / 1024).toFixed(0)} kB)`);
 check(!published.some((f) => /^(src|tests|scripts|node_modules)\//.test(f)), 'no src / tests published');
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll package checks passed');
